@@ -1,135 +1,233 @@
-# ScholarsHome — Scholarship Management System
+<h1 align="center">🎓 ScholarsHome</h1>
 
-**Course:** CS-322 Software Construction  
-**University:** Quaid-i-Azam University, Islamabad  
-**Team Members:** Mohammad Khizar & Ahsan Ali  
-**Supervisor:** Dr. Onaiza Maqbool
 
-The SRS document for this project is available in this repository.
+A desktop scholarship management system built with Java Swing and MySQL. Students find scholarships, apply with supporting documents and track the outcome. Administrators publish scholarships, review applications and award them through a merit ranking.
 
----
+<p align="center">
+  <a href="#-overview"><img src="https://img.shields.io/badge/📖_Overview-1f6feb?style=for-the-badge" alt="Overview"></a>
+  <a href="#-features"><img src="https://img.shields.io/badge/✨_Features-8957e5?style=for-the-badge" alt="Features"></a>
+  <a href="#-tech-stack"><img src="https://img.shields.io/badge/🧰_Tech_Stack-bf8700?style=for-the-badge" alt="Tech Stack"></a>
+  <a href="#-architecture"><img src="https://img.shields.io/badge/🧱_Architecture-da3633?style=for-the-badge" alt="Architecture"></a>
+  <a href="#-running-locally"><img src="https://img.shields.io/badge/🚀_Run_Locally-238636?style=for-the-badge" alt="Run Locally"></a>
+</p>
 
-## Features
+## 📖 Overview
 
-### Student Features
-- **Authentication & Registration**: Role-based login (`Student` / `Admin`) with `.qau.edu.pk` email validation, PBKDF2 (`v1$`) password hashing, and 3-attempt lockout protection.
-- **Scholarship Browsing**: View active scholarships loaded from MySQL, filter by category (`Need` / `Merit`) or academic program (`BS`, `MS/MPhil`, `PhD`), and inspect deadlines and descriptions.
-- **Scholarship Application**:
-  - Dynamic scholarship selector populated from active database listings.
-  - Conditional **Monthly Family Income** field shown only for `Need`-based scholarships.
-  - Live syntax + DNS domain verification for email, phone number (`03XXXXXXXXX` / `+92`), and CGPA (`0.0–4.0`).
-  - **Document Upload & Removal**: Attach multiple supporting documents (`PDF`, `DOCX`, `JPG`, `PNG`), stored under `uploads/application-documents/<regNo>/`, with ability to remove selected attachments.
-  - **Auto-Save & Manual Drafts**: Automatically saves progress to `scholarship_application_draft` and `application_draft_document` so students can resume later.
-  - **Submission Guards**: Prevents duplicate applications for the same scholarship or re-applying after receiving an `Approved` award, and generates a unique `SCH-XXXX` tracking ID.
-- **Application Feedback & Notifications**: Track submitted applications, view committee status (`Submitted`, `Under Review`, `Shortlisted`, `Approved`, `Rejected`) and feedback, and receive deadline/opening reminders.
+ScholarsHome replaces a manual scholarship process with one application that has two roles:
 
-### Admin Features
-- **Administrator Dashboard**: Overview of total applications, pending reviews, approved awards, and open scholarships.
-- **Manage Scholarships**: Create and edit scholarship advertisements (title, category, program, opening date, deadline, description) with automatic `created_at` timestamps.
-- **Applications Review**: Filter student applications by status, inspect applicant details, open attached documents directly from disk, and publish committee decisions/feedback (enforcing the single-approved-award policy).
+| Role | What they do |
+|---|---|
+| **Student** | Sign up, browse scholarships, apply, save drafts, follow status, feedback and notifications |
+| **Admin** | Manage scholarships, review applications, rank shortlisted candidates, publish decisions |
 
----
+Accounts are restricted to university email addresses ending in `.qau.edu.pk`.
 
-## Tech Stack
+## ✨ Features
 
-- **Desktop Application**: Java (JDK 17+), Java Swing (`src/view/`, `src/Theme/Theme.java`)
-- **Database**: MySQL / MariaDB (`Login` database via XAMPP / phpMyAdmin)
-- **Database Driver**: MySQL Connector/J (`lib/mysql-connector-j-26.10.0.jar`)
-- **Web UI Prototype**: React 19, TypeScript, Vite, Tailwind CSS (`src/Theme/scholarshome/`)
-- **Testing**: Java Black-Box Test Suites (`test/*BlackBoxTest.java`)
+<details>
+<summary><b>🔐 Accounts and security</b></summary>
 
----
+- Student sign-up, plus a one-time setup for the first administrator
+- Role-based login
+- Passwords stored as salted PBKDF2-HMAC-SHA256 hashes (120,000 iterations)
+- Login locks after 3 failed attempts until the application is restarted
 
-## Complete MVC Flow
+</details>
 
-The application strictly separates **View**, **Controller**, **Model**, and **Repository** layers:
+<details>
+<summary><b>🧑‍🎓 Student</b></summary>
 
-- **1. View (`src/view/**`) — Presentation & User Input**
-  - Renders Swing screens (`LoginView`, `MainFrame`, `ScholarshipAdsView`, `ApplyForScholarshipView`, `FeedbackView`, `NotificationsView`, `AdminOverviewView`, `AdminApplicationsView`, `AdminScholarshipsView`).
-  - Captures user actions (button clicks, form submissions, filter selections) and delegates them to Controllers via listeners/callbacks.
-  - Never executes SQL or connects to MySQL directly.
+- Dashboard summarising the student's activity
+- Scholarship browser with an apply action
+- Application form with autosaved drafts
+- PDF, DOCX, JPG and PNG attachments
+- "My Applications" view with status and admin feedback
+- Notifications
 
-- **2. Controller (`src/controller/**`) — Coordination & Business Rules**
-  - `LoginController` & `SignupController`: Normalize emails, validate `.qau.edu.pk` format, enforce password rules, track failed login attempts, and coordinate account creation/authentication.
-  - `ScholarshipSystemController`: Manages active user session, screen navigation (`showDashboard`, `browseScholarships`, `startApplication`, `resumeDraft`, `viewFeedback`, `viewNotifications`), and logout.
-  - `ScholarshipController`: Refreshes active scholarships from the repository and applies category/program/search filters.
-  - `ApplicationController`: Validates email syntax/DNS, phone, and CGPA; manages draft lifecycle (`saveDraft`, `loadDraft`, `deleteDraft`); enforces single-award and duplicate-application rules; generates unique `SCH-XXXX` tracking IDs; and submits applications.
-  - `AdminManagementController`: Validates scholarship edits/date windows, enforces the single-approved-award policy, and publishes committee decisions/feedback.
+</details>
 
-- **3. Model (`src/model/**`) — Domain Data & Security**
-  - Immutable/structured domain objects: `UserModel`, `UserAccountModel`, `ScholarshipModel`, `ScholarshipApplicationModel`, `SubmittedDocument`, `ApplicationFeedbackModel`, `StudentNotificationModel`, `AdminApplicationModel`, `AdminScholarshipModel`.
-  - `PasswordHasher`: Generates salted PBKDF2-HMAC-SHA256 (`v1$`) hashes and verifies passwords in constant time.
+<details>
+<summary><b>🛠️ Administrator</b></summary>
 
-- **4. Repository (`src/repository/**`) — Persistence & File Storage**
-  - `DatabaseConnection`: Central JDBC connection provider (`APP_DB_URL`, `APP_DB_USER`, `APP_DB_PASSWORD`, defaulting to `jdbc:mysql://localhost:3306/Login`, `root`, empty password).
-  - `UserRepository`, `ScholarshipRepository`, `ScholarshipApplicationRepository`, `ScholarshipApplicationDraftRepository`: Execute parameterized `PreparedStatement` queries against MySQL and map `ResultSet` rows back into Models.
-  - `EmailDomainRepository`: Performs DNS (`MX`/`A`/`AAAA`) lookups for email domain verification.
-  - `ApplicationDocumentStorage`: Copies uploaded files into `uploads/application-documents/<regNo>/`, opens them for admin review, and cleans up removed attachments.
+- Overview dashboard
+- Create and edit scholarships (Need or Merit; BS, MS/MPhil or PhD)
+- Review applications and set a status: `Submitted`, `Under Review`, `Shortlisted`, `Approved` or `Rejected`
+- One approved award per student
+- Merit calculation with preview before publishing
 
-- **5. Round-Trip Data Flow**
-  - **User Action → View → Controller (validation & rules) → Repository (JDBC/SQL) → MySQL (`Login` DB) → Model → Controller → View (UI update)**.
+</details>
 
----
+<details>
+<summary><b>🏆 How merit ranking works</b></summary>
 
-## How to Run Locally
+1. Only **shortlisted** applications are ranked.
+2. They are sorted by CGPA (highest first), with ties broken by lower family income.
+3. The admin sets the number of awards. For need-based scholarships, a monthly family income ceiling can also be set.
+4. Eligible candidates are proposed as `Approved` until the awards run out. The rest are proposed as `Rejected`.
+5. Nothing is saved until the admin confirms the results.
 
-### 1. Prerequisites
-- **Java JDK 17+** (`javac`, `java`)
-- **MySQL / MariaDB** (e.g., XAMPP) running on `localhost:3306`
-- *(Optional, for Web UI prototype)* **Node.js 18+** and **npm**
+</details>
 
-### 2. Database Setup
-1. Start MySQL (e.g., via XAMPP Control Panel).
-2. Run [database/schema.sql](file:///home/khizar007/Desktop/ScholarsHome/database/schema.sql) in **phpMyAdmin** or via CLI:
-   ```bash
-   mysql -h 127.0.0.1 -P 3306 -u root < database/schema.sql
-   ```
-3. *(If upgrading an existing database)* Run the migration scripts in order:
-   ```bash
-   mysql -h 127.0.0.1 -P 3306 -u root < database/migrate_login_account_columns.sql
-   mysql -h 127.0.0.1 -P 3306 -u root < database/migrate_application_document_storage.sql
-   mysql -h 127.0.0.1 -P 3306 -u root < database/migrate_align_schema.sql
-   ```
-4. *(Optional)* Seed sample scholarship advertisements:
-   ```bash
-   mysql -h 127.0.0.1 -P 3306 -u root < database/seed_scholarship_ads.sql
-   ```
+## 🧰 Tech stack
 
-### 3. Environment Variables (Optional)
-By default, the app connects to `jdbc:mysql://localhost:3306/Login` as `root` with an empty password. Override with:
-```bash
-export APP_DB_URL="jdbc:mysql://localhost:3306/Login"
-export APP_DB_USER="root"
-export APP_DB_PASSWORD=""
-export APP_UPLOAD_DIR="uploads/application-documents"
+<p align="center">
+  <a href="https://dev.java"><img src="https://skillicons.dev/icons?i=java" alt="Java" title="Java"></a>
+  <a href="https://www.mysql.com"><img src="https://skillicons.dev/icons?i=mysql" alt="MySQL" title="MySQL"></a>
+  <a href="https://react.dev"><img src="https://skillicons.dev/icons?i=react" alt="React" title="React"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://skillicons.dev/icons?i=ts" alt="TypeScript" title="TypeScript"></a>
+  <a href="https://vite.dev"><img src="https://skillicons.dev/icons?i=vite" alt="Vite" title="Vite"></a>
+  <a href="https://tailwindcss.com"><img src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" title="Tailwind CSS"></a>
+</p>
+
+| Layer | Technology |
+|---|---|
+| Language | Java (JDK 11 or newer recommended) |
+| UI | Java Swing with a custom theme |
+| Database | MySQL |
+| Data access | JDBC, MySQL Connector/J (bundled in `lib/`) |
+| Build | Shell and batch scripts (no Maven or Gradle) |
+| Tests | Plain Java black-box test classes |
+| UI reference | React, TypeScript, Vite, Tailwind CSS |
+
+## 🧱 Architecture
+
+The application follows a layered Model-View-Controller design with a repository layer for persistence.
+
+```mermaid
+flowchart TD
+    U[Student / Admin] --> V[View: Swing screens]
+    V --> C[Controller: validation and rules]
+    C --> M[Model: domain objects]
+    C --> R[Repository: JDBC and file storage]
+    R --> DB[(MySQL database: Login)]
+    R --> FS[uploads/application-documents]
 ```
 
-### 4. Compile & Run the Java Desktop App
-```bash
-./run.sh
-```
-*(Or manually compile `src/` with `lib/mysql-connector-j-26.10.0.jar` on the classpath and run `Main`.)*
+`Main` opens `MainFrame`, which shows the login screen. After login, `ScholarshipSystemController` handles student navigation and builds the workspace for the user's role.
 
-### 5. Run Black-Box Tests
-```bash
-mkdir -p /tmp/scholarshome-check
-find src test -name '*.java' > /tmp/scholarshome-sources.txt
-javac -cp lib/mysql-connector-j-26.10.0.jar -d /tmp/scholarshome-check @/tmp/scholarshome-sources.txt
-java -cp /tmp/scholarshome-check:lib/mysql-connector-j-26.10.0.jar LoginControllerBlackBoxTest
-java -cp /tmp/scholarshome-check:lib/mysql-connector-j-26.10.0.jar SignupControllerBlackBoxTest
-java -cp /tmp/scholarshome-check:lib/mysql-connector-j-26.10.0.jar StudentApplicationBlackBoxTest
-java -cp /tmp/scholarshome-check:lib/mysql-connector-j-26.10.0.jar AdminManagementBlackBoxTest
-java -cp /tmp/scholarshome-check:lib/mysql-connector-j-26.10.0.jar StudentDashboardBlackBoxTest
+<details>
+<summary><b>📁 Project structure</b></summary>
+
+```
+.
+├── src/
+│   ├── Main.java          # Entry point
+│   ├── controller/        # Application logic
+│   ├── model/             # Domain objects and password hashing
+│   ├── repository/        # Database and document storage
+│   ├── view/              # Swing screens
+│   ├── database/          # Compatibility connection wrapper
+│   └── Theme/             # Swing theme and React UI reference
+├── database/              # Schema, migrations and seed data
+├── test/                  # Black-box tests and test reports
+├── lib/                   # MySQL JDBC driver
+├── run.sh / run.bat       # Build and run
+├── compile.bat            # Windows build
+└── test.sh                # Run the tests
 ```
 
-### 6. Run the Web UI Prototype (Optional)
+</details>
+
+<details>
+<summary><b>🗄️ Database tables</b></summary>
+
+| Table | Purpose |
+|---|---|
+| `Login` | User accounts and roles |
+| `scholarship` | Scholarship listings |
+| `scholarship_application` | Submitted applications, status and feedback |
+| `application_document` | Files attached to applications |
+| `scholarship_application_draft` | One saved draft per student |
+| `application_draft_document` | Files attached to drafts |
+
+</details>
+
+## 🚀 Running locally
+
+### Prerequisites
+- JDK 11 or newer (`java` and `javac` on your PATH)
+- A running MySQL server
+- Git
+
+### 1. Clone
+
+```bash
+git clone https://github.com/mkhizar06/Group7-SC-ProjectFall26.git
+cd Group7-SC-ProjectFall26
+```
+
+### 2. Create the database
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed_scholarship_ads.sql   # optional sample data
+```
+
+On Windows, run these in Command Prompt, because PowerShell does not support `<`.
+
+The `migrate_*.sql` files are for upgrading older databases. A fresh install does not need them.
+
+### 3. Configure the connection
+
+| Variable | Default |
+|---|---|
+| `APP_DB_URL` | `jdbc:mysql://localhost:3306/Login` |
+| `APP_DB_USER` | `root` |
+| `APP_DB_PASSWORD` | empty |
+| `APP_UPLOAD_DIR` | `uploads/application-documents` |
+
+Linux or macOS:
+
+```bash
+export APP_DB_USER=root
+export APP_DB_PASSWORD='your_password'
+```
+
+Windows (open a new terminal afterwards):
+
+```bat
+setx APP_DB_USER "root"
+setx APP_DB_PASSWORD "your_password"
+```
+
+`run.bat` reads the three `APP_DB_*` values from your Windows **user** environment variables, so use `setx` and not `set`.
+
+### 4. Build and run
+
+```bash
+./run.sh      # Linux / macOS
+run.bat       # Windows
+```
+
+`run.sh` needs Bash 4 or newer. The Bash bundled with macOS is older, so install a newer one or run:
+
+```bash
+mkdir -p bin
+javac -cp "lib/*" -d bin $(find src -name '*.java')
+java -cp "bin:lib/*" Main
+```
+
+### 5. First use
+1. Use the initial administrator setup on the login screen. It is offered only while no admin exists.
+2. Sign in as Admin and add a scholarship, or use the seeded ones.
+3. Sign up as a student with a `.qau.edu.pk` email and apply.
+
+## 🧪 Tests
+
+```bash
+./test.sh
+```
+
+Results recorded by the team are in the `test/*.md` files.
+
+## 🎨 UI reference (optional)
+
+`src/Theme/scholarshome` is a React prototype used as the visual reference for the Swing screens. It is not the production application and does not connect to MySQL. It requires Node.js.
+
 ```bash
 cd src/Theme/scholarshome
 npm install
-npm run dev
+npm run dev     # http://127.0.0.1:3000
 ```
 
----
-
-## GitHub Repository
-https://github.com/mkhizar06/Group7-SC-ProjectFall26
+<p align="right"><a href="#-overview">🔝 Back to top</a></p>
