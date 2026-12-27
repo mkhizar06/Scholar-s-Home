@@ -75,7 +75,6 @@ Accounts are restricted to university email addresses ending in `.qau.edu.pk`.
   <a href="https://www.mysql.com"><img src="https://skillicons.dev/icons?i=mysql" alt="MySQL" title="MySQL"></a>
   <a href="https://react.dev"><img src="https://skillicons.dev/icons?i=react" alt="React" title="React"></a>
   <a href="https://www.typescriptlang.org"><img src="https://skillicons.dev/icons?i=ts" alt="TypeScript" title="TypeScript"></a>
-  <a href="https://vite.dev"><img src="https://skillicons.dev/icons?i=vite" alt="Vite" title="Vite"></a>
   <a href="https://tailwindcss.com"><img src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" title="Tailwind CSS"></a>
 </p>
 
