@@ -7,7 +7,7 @@ import java.awt.*;
 public class ScholarshipHomeView extends JFrame {
     public interface NavigationListener {
         /** View-to-Controller event: request the advertise scholarship screen. */
-        void onAdvertiseScholarship();
+        void onAdvertiseScholarship();                                                        ///1: start of advertise scholarship workflow 
 
         /** View-to-Controller event: request the list of available scholarships. */
         void onViewAvailableScholarships();

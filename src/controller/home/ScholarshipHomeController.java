@@ -25,7 +25,7 @@ public final class ScholarshipHomeController implements ScholarshipHomeView.Navi
     /** Navigation action: opens the advertise View through its controller. */
     @Override
     public void onAdvertiseScholarship() {
-        new AdvertiseScholarshipController(advertisementRepository).show();
+        new AdvertiseScholarshipController(advertisementRepository).show();  // 2: from view to controller for advertise scholarship workflow
     }
 
     /** Navigation action: opens the available-advertisements View with repository data. */
